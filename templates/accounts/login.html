@@ -12,6 +12,7 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit" class="btn">Log in</button>
   </form>
+  <p><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
   <p class="muted">New to BuildHub? <a href="{% url 'accounts:register' %}">Create an account</a></p>
 </div>
 {% endblock %}

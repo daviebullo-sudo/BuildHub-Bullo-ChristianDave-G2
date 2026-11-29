@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
 
@@ -122,6 +123,25 @@ class LoginLogoutTests(TestCase):
         response = self.client.get(reverse('accounts:logout'))
         self.assertEqual(response.status_code, 405)
         self.assertIn('_auth_user_id', self.client.session)
+
+
+class PasswordResetTests(TestCase):
+    def test_login_page_links_to_password_reset(self):
+        response = self.client.get(reverse('accounts:login'))
+        self.assertContains(response, 'Forgot your password?')
+        self.assertContains(response, reverse('accounts:password_reset'))
+
+    def test_password_reset_request_sends_email(self):
+        user = make_user('owner', email='owner@example.com')
+        with self.settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend'):
+            response = self.client.post(
+                reverse('accounts:password_reset'),
+                {'email': user.email},
+                follow=True,
+            )
+        self.assertRedirects(response, reverse('accounts:password_reset_done'))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('password reset', mail.outbox[0].subject.lower())
 
 
 class ProtectedPageTests(TestCase):
