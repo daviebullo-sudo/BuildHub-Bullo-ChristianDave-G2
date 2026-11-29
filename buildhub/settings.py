@@ -120,3 +120,16 @@ MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Use the console backend by default so password-reset emails are visible during
+# local development. Configure SMTP variables for deployed environments.
+EMAIL_BACKEND = get_env(
+    'DJANGO_EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend',
+)
+EMAIL_HOST = get_env('DJANGO_EMAIL_HOST', '')
+EMAIL_PORT = int(get_env('DJANGO_EMAIL_PORT', '587'))
+EMAIL_HOST_USER = get_env('DJANGO_EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = get_env('DJANGO_EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = get_env('DJANGO_EMAIL_USE_TLS', 'True').lower() == 'true'
+DEFAULT_FROM_EMAIL = get_env('DJANGO_DEFAULT_FROM_EMAIL', 'BuildHub <noreply@buildhub.local>')
