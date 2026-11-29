@@ -134,6 +134,35 @@ class ProjectReadTests(TestCase):
         self.assertContains(response, 'Done Deck')
         self.assertNotContains(response, 'My Kitchen')
 
+    def test_project_search_matches_titles_without_exposing_other_users_projects(self):
+        make_project(self.owner, 'Outdoor Kitchen')
+        self.client.login(username='owner', password=PASSWORD)
+        response = self.client.get(reverse('projects:list'), {'q': 'OUTDOOR'})
+        self.assertContains(response, 'Outdoor Kitchen')
+        self.assertNotContains(response, 'Their Garage')
+        self.assertEqual(response.context['search_query'], 'OUTDOOR')
+
+    def test_project_pagination_preserves_search_and_status_filters(self):
+        for index in range(10):
+            make_project(self.owner, f'Kitchen Extension {index}')
+        self.client.login(username='owner', password=PASSWORD)
+        url = reverse('projects:list')
+
+        first_page = self.client.get(url, {'q': 'Kitchen', 'status': 'planning'})
+        self.assertEqual(first_page.context['page_obj'].number, 1)
+        self.assertEqual(len(first_page.context['projects']), 10)
+        self.assertTrue(first_page.context['page_obj'].has_next())
+        self.assertContains(first_page, 'q=Kitchen')
+        self.assertContains(first_page, 'status=planning')
+        self.assertContains(first_page, 'page=2')
+
+        second_page = self.client.get(
+            url, {'q': 'Kitchen', 'status': 'planning', 'page': '2'}
+        )
+        self.assertEqual(second_page.context['page_obj'].number, 2)
+        self.assertEqual(len(second_page.context['projects']), 1)
+        self.assertContains(second_page, 'My Kitchen')
+
     def test_owner_can_view_detail(self):
         self.client.login(username='owner', password=PASSWORD)
         response = self.client.get(reverse('projects:detail', args=[self.mine.pk]))
