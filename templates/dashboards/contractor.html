@@ -7,6 +7,66 @@
     <p class="muted">Welcome, {{ user.display_name }}. Coordinate workers, jobs, and schedules here.</p>
   </div>
 </div>
+
+<div class="dashboard-summary">
+  <a class="card metric-card" href="{% url 'projects:list' %}">
+    <span class="metric-label">Active jobs</span>
+    <strong>{{ active_project_count }}</strong>
+  </a>
+  <a class="card metric-card{% if overdue_task_count %} metric-danger{% endif %}" href="{% url 'projects:schedule' %}">
+    <span class="metric-label">Overdue tasks</span>
+    <strong>{{ overdue_task_count }}</strong>
+  </a>
+  <a class="card metric-card" href="{% url 'projects:schedule' %}">
+    <span class="metric-label">Due in 7 days</span>
+    <strong>{{ due_soon_task_count }}</strong>
+  </a>
+  <a class="card metric-card" href="{% url 'projects:budget_list' %}">
+    <span class="metric-label">Budget remaining</span>
+    <strong>PHP {{ remaining_budget|floatformat:2 }}</strong>
+  </a>
+</div>
+
+<div class="dashboard-layout">
+  <section class="card">
+    <div class="section-head">
+      <h2>Needs attention</h2>
+      <a href="{% url 'projects:schedule' %}">View schedule</a>
+    </div>
+    {% if overdue_tasks %}
+      <div class="attention-list">
+        {% for task in overdue_tasks %}
+          <a href="{% url 'projects:progress_detail' task.project.pk %}">
+            <div><strong>{{ task.title }}</strong><span class="muted">{{ task.project.title }}</span></div>
+            <span class="text-danger">Due {{ task.due_date|date:"M j" }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No overdue tasks. You're on track.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Upcoming</h2>
+      <a href="{% url 'projects:schedule' %}">View schedule</a>
+    </div>
+    {% if upcoming_tasks %}
+      <div class="attention-list">
+        {% for task in upcoming_tasks %}
+          <a href="{% url 'projects:progress_detail' task.project.pk %}">
+            <div><strong>{{ task.title }}</strong><span class="muted">{{ task.project.title }}</span></div>
+            <span>{{ task.due_date|date:"M j" }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No tasks due in the next 7 days.</p>
+    {% endif %}
+  </section>
+</div>
+
 <div class="grid">
   <div class="card"><h2>Assigned Jobs</h2><p>You have <strong>{{ user.assigned_projects.count }}</strong> assigned project{{ user.assigned_projects.count|pluralize }}.</p><a class="btn" href="{% url 'projects:list' %}">View jobs</a></div>
   <div class="card"><h2>Workers</h2><p>Record workers and assign responsibilities to project tasks.</p><a class="btn" href="{% url 'projects:worker_list' %}">Manage workers</a></div>

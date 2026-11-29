@@ -6,6 +6,7 @@
     <h1>{{ project.title }}</h1>
     <span class="badge status-{{ project.status }}">{{ project.get_status_display }}</span>
   </div>
+  {% include 'projects/_project_nav.html' with active_section='overview' %}
   <dl class="details">
     <dt>Description</dt><dd>{{ project.description|default:"No description"|linebreaksbr }}</dd>
     <dt>Location</dt><dd>{{ project.location|default:"Not provided" }}</dd>

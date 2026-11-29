@@ -166,6 +166,39 @@ class RoleDashboardTests(TestCase):
         self.assertContains(response, 'My Projects')
         self.assertNotContains(response, 'Assigned Jobs')
 
+    def test_homeowner_dashboard_shows_actionable_summaries(self):
+        from datetime import date
+
+        from projects.models import Expense, Project, ProjectTask
+
+        owner = make_user('summary-owner', User.Role.HOMEOWNER)
+        project = Project.objects.create(
+            owner=owner,
+            title='Summary Project',
+            estimated_budget='50000.00',
+            start_date=date(2026, 11, 1),
+            target_completion_date=date(2027, 1, 1),
+        )
+        ProjectTask.objects.create(
+            project=project,
+            title='Overdue milestone',
+            due_date=date(2020, 1, 1),
+            created_by=owner,
+        )
+        Expense.objects.create(
+            project=project,
+            description='Materials',
+            amount='12500.00',
+            date=date(2026, 11, 2),
+            created_by=owner,
+        )
+        self.client.login(username='summary-owner', password=PASSWORD)
+        response = self.client.get(reverse('accounts:homeowner_dashboard'))
+        self.assertContains(response, 'Needs attention')
+        self.assertContains(response, 'Overdue milestone')
+        self.assertEqual(response.context['overdue_task_count'], 1)
+        self.assertEqual(response.context['remaining_budget'], 37500)
+
 
 class ProfileTests(TestCase):
     edit_url = reverse('accounts:profile_edit')

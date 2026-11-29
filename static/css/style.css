@@ -202,6 +202,26 @@ textarea.form-control { resize: vertical; }
 .assigned-list > a:last-child { border-bottom: 0; }
 .assigned-list a > div { display: grid; gap: 0.2rem; }
 
+.dashboard-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+.metric-card { min-height: 118px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; }
+.metric-card strong { color: var(--brand); font-size: 1.45rem; }
+.metric-label { color: var(--muted); font-size: 0.82rem; font-weight: 800; text-transform: uppercase; }
+.metric-danger { border-left: 4px solid var(--danger); }
+.metric-danger strong { color: var(--danger); }
+.dashboard-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.section-head h2 { margin: 0; color: var(--brand); font-family: Georgia, "Times New Roman", serif; }
+.section-head a { font-size: 0.88rem; font-weight: 800; }
+.attention-list { display: grid; }
+.attention-list a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #ecece7; text-decoration: none; color: var(--text); }
+.attention-list a:last-child { border-bottom: 0; }
+.attention-list a > div { display: grid; gap: 0.15rem; }
+.attention-list strong { color: var(--brand); }
+.project-nav { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 1.25rem; padding: 0.55rem; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,0.7); }
+.project-nav a { min-height: 38px; display: inline-flex; align-items: center; padding: 0.5rem 0.75rem; border-radius: 6px; text-decoration: none; font-weight: 800; }
+.project-nav a:hover { background: #edf2ef; }
+.project-nav a.active { background: var(--brand); color: #fff; }
+
 @media (max-width: 760px) {
   .navbar { align-items: flex-start; flex-direction: column; }
   .navbar nav { width: 100%; justify-content: flex-start; gap: 0.25rem 0.8rem; }
@@ -222,4 +242,6 @@ textarea.form-control { resize: vertical; }
   .schedule-layout { grid-template-columns: 1fr; }
   .calendar-day { min-height: 82px; padding: 0.28rem; }
   .calendar-task { font-size: 0.62rem; padding: 0.18rem; }
+  .dashboard-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-layout { grid-template-columns: 1fr; }
 }

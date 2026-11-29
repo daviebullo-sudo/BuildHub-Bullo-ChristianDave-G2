@@ -15,6 +15,7 @@
   <div class="card"><span class="budget-label">Remaining</span><strong>PHP {{ remaining|floatformat:2 }}</strong></div>
 </div>
 
+{% include 'projects/_project_nav.html' with active_section='budget' %}
 <div class="budget-layout">
   <div class="card">
     <h2>Record an expense</h2>

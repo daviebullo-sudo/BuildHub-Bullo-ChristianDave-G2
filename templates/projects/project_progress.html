@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}{{ project.title }} Progress | BuildHub{% endblock %}
 {% block content %}
+{% include 'projects/_project_nav.html' with active_section='progress' %}
 <div class="card wide">
   <div class="page-head">
     <h1>{{ project.title }} Progress</h1>

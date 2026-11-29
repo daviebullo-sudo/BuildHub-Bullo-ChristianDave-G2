@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Materials: {{ project.title }} | BuildHub{% endblock %}
 {% block content %}
+{% include 'projects/_project_nav.html' with active_section='materials' %}
 <div class="page-head">
   <div>
     <h1>{{ project.title }} Materials</h1>

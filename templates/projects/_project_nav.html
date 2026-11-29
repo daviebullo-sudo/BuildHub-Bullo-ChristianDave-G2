@@ -1,0 +1,6 @@
+<nav class="project-nav" aria-label="{{ project.title }} sections">
+  <a href="{% url 'projects:detail' project.pk %}"{% if active_section == 'overview' %} class="active" aria-current="page"{% endif %}>Overview</a>
+  <a href="{% url 'projects:progress_detail' project.pk %}"{% if active_section == 'progress' %} class="active" aria-current="page"{% endif %}>Progress</a>
+  <a href="{% url 'projects:budget_detail' project.pk %}"{% if active_section == 'budget' %} class="active" aria-current="page"{% endif %}>Budget</a>
+  <a href="{% url 'projects:materials_detail' project.pk %}"{% if active_section == 'materials' %} class="active" aria-current="page"{% endif %}>Materials</a>
+</nav>
