@@ -1,12 +1,15 @@
 from datetime import date
 from decimal import Decimal
 
-from django.test import TestCase
+from django.contrib.auth.models import AnonymousUser
+from django.db import IntegrityError, transaction
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
+from django.views.defaults import server_error
 
 from accounts.models import User
 
-from .models import Expense, Material, Project, ProjectTask
+from .models import Expense, Material, Project, ProjectTask, Worker
 
 PASSWORD = 'StrongPass#2026'
 
@@ -134,6 +137,35 @@ class ProjectReadTests(TestCase):
         self.assertContains(response, 'Done Deck')
         self.assertNotContains(response, 'My Kitchen')
 
+    def test_project_search_matches_titles_without_exposing_other_users_projects(self):
+        make_project(self.owner, 'Outdoor Kitchen')
+        self.client.login(username='owner', password=PASSWORD)
+        response = self.client.get(reverse('projects:list'), {'q': 'OUTDOOR'})
+        self.assertContains(response, 'Outdoor Kitchen')
+        self.assertNotContains(response, 'Their Garage')
+        self.assertEqual(response.context['search_query'], 'OUTDOOR')
+
+    def test_project_pagination_preserves_search_and_status_filters(self):
+        for index in range(10):
+            make_project(self.owner, f'Kitchen Extension {index}')
+        self.client.login(username='owner', password=PASSWORD)
+        url = reverse('projects:list')
+
+        first_page = self.client.get(url, {'q': 'Kitchen', 'status': 'planning'})
+        self.assertEqual(first_page.context['page_obj'].number, 1)
+        self.assertEqual(len(first_page.context['projects']), 10)
+        self.assertTrue(first_page.context['page_obj'].has_next())
+        self.assertContains(first_page, 'q=Kitchen')
+        self.assertContains(first_page, 'status=planning')
+        self.assertContains(first_page, 'page=2')
+
+        second_page = self.client.get(
+            url, {'q': 'Kitchen', 'status': 'planning', 'page': '2'}
+        )
+        self.assertEqual(second_page.context['page_obj'].number, 2)
+        self.assertEqual(len(second_page.context['projects']), 1)
+        self.assertContains(second_page, 'My Kitchen')
+
     def test_owner_can_view_detail(self):
         self.client.login(username='owner', password=PASSWORD)
         response = self.client.get(reverse('projects:detail', args=[self.mine.pk]))
@@ -152,6 +184,12 @@ class ProjectReadTests(TestCase):
                 self.client.login(username=username, password=PASSWORD)
                 response = self.client.get(reverse('projects:detail', args=[self.mine.pk]))
                 self.assertEqual(response.status_code, 404)
+
+    @override_settings(DEBUG=False)
+    def test_missing_project_uses_custom_404(self):
+        self.client.login(username='owner', password=PASSWORD)
+        response = self.client.get(reverse('projects:detail', args=[999999]))
+        self.assertContains(response, 'Page not found', status_code=404)
 
 
 class ProjectUpdateDeleteTests(TestCase):
@@ -304,6 +342,39 @@ class ProgressTests(TestCase):
 
         self.assertEqual(ProjectTask.objects.filter(project=self.project).count(), 2)
 
+    def test_worker_cannot_be_double_booked_on_the_same_date(self):
+        worker = Worker.objects.create(contractor=self.builder, name='Taylor')
+        ProjectTask.objects.create(
+            project=self.project,
+            title='First task',
+            due_date=date(2026, 12, 15),
+            worker=worker,
+            created_by=self.owner,
+        )
+        self.client.login(username='progress-builder', password=PASSWORD)
+        response = self.client.post(
+            reverse('projects:progress_detail', args=[self.project.pk]),
+            {
+                'title': 'Second task',
+                'due_date': '2026-12-15',
+                'worker': worker.pk,
+                'status': ProjectTask.Status.TO_DO,
+            },
+        )
+        self.assertContains(response, 'already assigned to a task on that date')
+        self.assertContains(response, 'Could not add the progress task')
+        self.assertEqual(ProjectTask.objects.filter(worker=worker).count(), 1)
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                ProjectTask.objects.create(
+                    project=self.project,
+                    title='Concurrent duplicate',
+                    due_date=date(2026, 12, 15),
+                    worker=worker,
+                    created_by=self.owner,
+                )
+
     def test_task_status_affects_percentage(self):
         task = ProjectTask.objects.create(
             project=self.project,
@@ -417,3 +488,49 @@ class MaterialTests(TestCase):
         response = self.client.post(delete_url, follow=True)
         self.assertContains(response, 'Material deleted.')
         self.assertFalse(Material.objects.filter(pk=material.pk).exists())
+
+    def test_negative_material_quantity_is_rejected_server_side(self):
+        self.client.login(username='material-owner', password=PASSWORD)
+        response = self.client.post(
+            reverse('projects:materials_detail', args=[self.project.pk]),
+            {
+                'name': 'Sand',
+                'quantity': '-1',
+                'unit': 'bags',
+                'status': Material.Status.PLANNED,
+            },
+        )
+        self.assertIn('quantity', response.context['form'].errors)
+        self.assertFalse(Material.objects.exists())
+
+
+class WorkerValidationTests(TestCase):
+    def setUp(self):
+        self.builder = make_user('worker-builder', User.Role.CONTRACTOR)
+        self.client.login(username='worker-builder', password=PASSWORD)
+
+    def test_invalid_worker_contact_number_is_rejected_server_side(self):
+        response = self.client.post(
+            reverse('projects:worker_create'),
+            {'name': 'Taylor', 'contact_number': '555-CALLME'},
+        )
+        self.assertIn('contact_number', response.context['form'].errors)
+        self.assertContains(response, 'Could not add the worker')
+        self.assertFalse(Worker.objects.exists())
+
+
+class ErrorPageTests(TestCase):
+    @override_settings(DEBUG=False)
+    def test_invalid_url_uses_custom_404_without_debug_details(self):
+        response = self.client.get('/not-a-real-page/')
+        self.assertContains(response, 'Page not found', status_code=404)
+        self.assertNotIn(b'Traceback', response.content)
+
+    @override_settings(DEBUG=False)
+    def test_server_error_handler_uses_custom_500(self):
+        request = RequestFactory().get('/')
+        request.user = AnonymousUser()
+        response = server_error(request)
+        self.assertEqual(response.status_code, 500)
+        self.assertIn(b'Something went wrong', response.content)
+        self.assertNotIn(b'Traceback', response.content)

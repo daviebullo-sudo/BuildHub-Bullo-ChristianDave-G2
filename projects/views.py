@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -43,13 +44,21 @@ def project_list(request):
     else:
         projects = Project.objects.filter(owner=user)
 
+    search_query = request.GET.get('q', '').strip()
+    if search_query:
+        projects = projects.filter(title__icontains=search_query)
+
     selected_status = request.GET.get('status', '')
     if selected_status in Project.Status.values:
         projects = projects.filter(status=selected_status)
 
+    projects = projects.select_related('owner', 'contractor').order_by('-created_at', '-pk')
+    page_obj = Paginator(projects, 10).get_page(request.GET.get('page'))
     context = {
-        'projects': projects.select_related('owner', 'contractor'),
+        'projects': page_obj,
+        'page_obj': page_obj,
         'status_choices': Project.Status.choices,
+        'search_query': search_query,
         'selected_status': selected_status,
     }
     return render(request, 'projects/project_list.html', context)
@@ -179,7 +188,7 @@ def project_progress(request, pk):
             task.save()
             messages.success(request, 'Progress task added successfully.')
             return redirect('projects:progress_detail', pk=project.pk)
-        messages.error(request, 'Could not add the progress task.')
+        messages.error(request, 'Could not add the progress task. Please fix the errors below.')
     else:
         form = ProjectTaskForm(project=project)
 

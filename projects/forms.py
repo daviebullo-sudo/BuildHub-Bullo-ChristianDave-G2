@@ -118,6 +118,21 @@ class ProjectTaskForm(StyledFormMixin, forms.ModelForm):
             self.fields['worker'].queryset = Worker.objects.none()
         self._style_fields()
 
+    def clean(self):
+        cleaned = super().clean()
+        worker = cleaned.get('worker')
+        due_date = cleaned.get('due_date')
+        if worker and due_date:
+            assignments = ProjectTask.objects.filter(worker=worker, due_date=due_date)
+            if self.instance.pk:
+                assignments = assignments.exclude(pk=self.instance.pk)
+            if assignments.exists():
+                self.add_error(
+                    'worker',
+                    'This worker is already assigned to a task on that date.',
+                )
+        return cleaned
+
 
 class WorkerForm(StyledFormMixin, forms.ModelForm):
     class Meta:

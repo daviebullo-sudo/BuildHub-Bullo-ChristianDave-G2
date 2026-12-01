@@ -6,6 +6,8 @@ from django.db import models
 from django.db.models import F, Q
 from django.urls import reverse
 
+from accounts.models import contact_number_validator
+
 
 class Project(models.Model):
     """A renovation project owned by a homeowner and optionally assigned to a contractor."""
@@ -174,6 +176,13 @@ class ProjectTask(models.Model):
 
     class Meta:
         ordering = ['status', 'due_date', '-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=('worker', 'due_date'),
+                condition=Q(worker__isnull=False, due_date__isnull=False),
+                name='worker_task_due_date_unique',
+            ),
+        ]
 
     def __str__(self):
         return self.title
@@ -190,7 +199,9 @@ class Worker(models.Model):
     role = models.CharField(max_length=100, blank=True)
     specialization = models.CharField(max_length=100, blank=True)
     trade = models.CharField(max_length=100, blank=True)
-    contact_number = models.CharField(max_length=20, blank=True)
+    contact_number = models.CharField(
+        max_length=20, blank=True, validators=[contact_number_validator]
+    )
     email = models.EmailField(blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
