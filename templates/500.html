@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Something went wrong | BuildHub{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Something went wrong</h1>
+  <p>We could not complete your request. Please try again later.</p>
+  <a class="btn" href="{% url 'accounts:home' %}">Go to BuildHub home</a>
+</div>
+{% endblock %}

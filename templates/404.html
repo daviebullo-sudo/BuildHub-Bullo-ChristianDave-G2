@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Page not found | BuildHub{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Page not found</h1>
+  <p>The page you requested could not be found.</p>
+  <a class="btn" href="{% url 'accounts:home' %}">Go to BuildHub home</a>
+</div>
+{% endblock %}

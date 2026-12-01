@@ -188,7 +188,7 @@ def project_progress(request, pk):
             task.save()
             messages.success(request, 'Progress task added successfully.')
             return redirect('projects:progress_detail', pk=project.pk)
-        messages.error(request, 'Could not add the progress task.')
+        messages.error(request, 'Could not add the progress task. Please fix the errors below.')
     else:
         form = ProjectTaskForm(project=project)
 
