@@ -81,3 +81,13 @@ python manage.py test accounts
 | `/projects/<id>/materials/` | Owner or assigned contractor | Add materials, update purchase status, and delete materials |
 | `/projects/progress/` | Owner or assigned contractor | View project completion percentages |
 | `/projects/<id>/progress/` | Owner or assigned contractor | Update project status and manage tasks/milestones |
+
+## Deployment
+
+1. Install dependencies with `pip install -r requirements.txt`.
+2. Copy `.env.example` to `.env` locally, or set the variables directly in the hosting provider.
+3. Set `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and the PostgreSQL `DB_*` variables.
+4. Set `DJANGO_SECURE_SSL_REDIRECT=True`, `DJANGO_SESSION_COOKIE_SECURE=True`, `DJANGO_CSRF_COOKIE_SECURE=True`, and `DJANGO_CSRF_TRUSTED_ORIGINS=https://your-domain.example` after HTTPS is configured.
+5. Run `python manage.py migrate`, `python manage.py collectstatic --no-input`, and `python manage.py check --deploy` before starting Gunicorn.
+
+Static files are served with WhiteNoise. Uploaded profile photos use local filesystem storage and require persistent storage on the hosting platform; configure external object storage before relying on uploads in a containerized or ephemeral deployment.
