@@ -9,9 +9,9 @@
 </div>
 
 <div class="budget-summary">
-  <div class="card"><span class="budget-label">Total budget</span><strong>PHP {{ total_budget|floatformat:"2g" }}</strong></div>
-  <div class="card"><span class="budget-label">Total spent</span><strong>PHP {{ total_spent|floatformat:"2g" }}</strong></div>
-  <div class="card"><span class="budget-label">Remaining</span><strong>PHP {{ total_remaining|floatformat:"2g" }}</strong></div>
+  <div class="card"><span class="budget-label">Total budget</span><strong>PHP {{ total_budget|floatformat:2 }}</strong></div>
+  <div class="card"><span class="budget-label">Total spent</span><strong>PHP {{ total_spent|floatformat:2 }}</strong></div>
+  <div class="card"><span class="budget-label">Remaining</span><strong>PHP {{ total_remaining|floatformat:2 }}</strong></div>
 </div>
 
 {% if projects %}
@@ -31,9 +31,9 @@
           {% with spent=project.spent|default:0 %}
           <tr>
             <td><strong>{{ project.title }}</strong></td>
-            <td>PHP {{ project.estimated_budget|floatformat:"2g" }}</td>
-            <td>PHP {{ spent|floatformat:"2g" }}</td>
-            <td>PHP {{ project.remaining_budget|floatformat:"2g" }}</td>
+            <td>PHP {{ project.estimated_budget|floatformat:2 }}</td>
+            <td>PHP {{ spent|floatformat:2 }}</td>
+            <td>PHP {{ project.remaining_budget|floatformat:2 }}</td>
             <td><a class="btn" href="{% url 'projects:budget_detail' project.pk %}">Manage budget</a></td>
           </tr>
           {% endwith %}

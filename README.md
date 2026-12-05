@@ -81,26 +81,3 @@ python manage.py test accounts
 | `/projects/<id>/materials/` | Owner or assigned contractor | Add materials, update purchase status, and delete materials |
 | `/projects/progress/` | Owner or assigned contractor | View project completion percentages |
 | `/projects/<id>/progress/` | Owner or assigned contractor | Update project status and manage tasks/milestones |
-
-## Deployment
-
-**Deployment Link:** https://buildhub-bullo-0uts.onrender.com
-
-Test accounts:
-
-| Role | Username | Password |
-| --- | --- | --- |
-| Homeowner | `demo_homeowner` | `BuildHubTest#2026` |
-| Contractor | `demo_contractor` | `BuildHubTest#2026` |
-
-Deployment steps followed:
-
-1. Created a hosted PostgreSQL database in Supabase and selected transaction pooler port `6543`.
-2. Created a Render Web Service from the repository using `render.yaml`.
-3. Configured `DJANGO_SECRET_KEY`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, and `DB_SSLMODE` as Render environment variables.
-4. Set `DJANGO_DEBUG=False`, HTTPS cookie settings, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_CSRF_TRUSTED_ORIGINS` for the Render domain.
-5. Render runs `build.sh` to install dependencies, collect static files with WhiteNoise, and apply migrations.
-6. Gunicorn starts the Django WSGI application instead of Django's development server.
-7. Before submission, verify the public URL, HTTPS response, login, core project features, migration state, static assets, and custom 404 page in an incognito browser.
-
-Static files are served with WhiteNoise. Uploaded profile photos use local filesystem storage and require persistent storage on the hosting platform; configure external object storage before relying on uploads in a containerized or ephemeral deployment.

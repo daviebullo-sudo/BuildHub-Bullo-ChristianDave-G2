@@ -39,7 +39,7 @@
           <tr>
             <td><a href="{{ project.get_absolute_url }}">{{ project.title }}</a></td>
             <td><span class="badge status-{{ project.status }}">{{ project.get_status_display }}</span></td>
-            <td>{{ project.estimated_budget|floatformat:"2g" }}</td>
+            <td>{{ project.estimated_budget|floatformat:2 }}</td>
             <td>{{ project.start_date|date:"M j, Y" }} &ndash; {{ project.target_completion_date|date:"M j, Y" }}</td>
             <td>
               {% if user.role == 'contractor' %}

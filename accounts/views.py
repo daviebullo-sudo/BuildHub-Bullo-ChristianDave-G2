@@ -17,7 +17,7 @@ from .models import User
 def home(request):
     if request.user.is_authenticated:
         return redirect('accounts:dashboard')
-    return render(request, 'accounts/home.html')
+    return redirect('accounts:login')
 
 
 def register(request):

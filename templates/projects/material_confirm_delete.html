@@ -3,7 +3,7 @@
 {% block content %}
 <div class="card narrow">
   <h1>Delete material?</h1>
-  <p>Remove <strong>{{ material.name }}</strong> ({{ material.quantity|floatformat:"2g" }} {{ material.unit }})?</p>
+  <p>Remove <strong>{{ material.name }}</strong> ({{ material.quantity|floatformat:2 }} {{ material.unit }})?</p>
   <form method="post">
     {% csrf_token %}
     <button type="submit" class="btn btn-danger">Delete material</button>

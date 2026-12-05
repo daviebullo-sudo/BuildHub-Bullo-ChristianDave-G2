@@ -10,9 +10,9 @@
 </div>
 
 <div class="budget-summary">
-  <div class="card"><span class="budget-label">Estimated budget</span><strong>PHP {{ project.estimated_budget|floatformat:"2g" }}</strong></div>
-  <div class="card"><span class="budget-label">Total spent</span><strong>PHP {{ spent|floatformat:"2g" }}</strong></div>
-  <div class="card"><span class="budget-label">Remaining</span><strong>PHP {{ remaining|floatformat:"2g" }}</strong></div>
+  <div class="card"><span class="budget-label">Estimated budget</span><strong>PHP {{ project.estimated_budget|floatformat:2 }}</strong></div>
+  <div class="card"><span class="budget-label">Total spent</span><strong>PHP {{ spent|floatformat:2 }}</strong></div>
+  <div class="card"><span class="budget-label">Remaining</span><strong>PHP {{ remaining|floatformat:2 }}</strong></div>
 </div>
 
 {% include 'projects/_project_nav.html' with active_section='budget' %}
@@ -45,7 +45,7 @@
               <td>{{ expense.date|date:"M j, Y" }}</td>
               <td>{{ expense.get_category_display }}</td>
               <td>{{ expense.description }}</td>
-              <td>PHP {{ expense.amount|floatformat:"2g" }}</td>
+              <td>PHP {{ expense.amount|floatformat:2 }}</td>
               <td><a class="btn btn-danger" href="{% url 'projects:expense_delete' expense.pk %}">Delete</a></td>
             </tr>
           {% endfor %}
