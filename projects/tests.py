@@ -299,9 +299,9 @@ class BudgetTests(TestCase):
         )
         self.client.login(username='budget-owner', password=PASSWORD)
         response = self.client.get(reverse('projects:budget_list'))
-        self.assertContains(response, 'PHP 100000.00')
-        self.assertContains(response, 'PHP 25000.00')
-        self.assertContains(response, 'PHP 75000.00')
+        self.assertContains(response, 'PHP 100,000.00')
+        self.assertContains(response, 'PHP 25,000.00')
+        self.assertContains(response, 'PHP 75,000.00')
 
     def test_unrelated_user_cannot_view_or_delete_expense(self):
         expense = Expense.objects.create(

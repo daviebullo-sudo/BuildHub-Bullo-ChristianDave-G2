@@ -10,7 +10,7 @@
   <dl class="details">
     <dt>Description</dt><dd>{{ project.description|default:"No description"|linebreaksbr }}</dd>
     <dt>Location</dt><dd>{{ project.location|default:"Not provided" }}</dd>
-    <dt>Estimated budget</dt><dd>PHP {{ project.estimated_budget|floatformat:2 }}</dd>
+    <dt>Estimated budget</dt><dd>PHP {{ project.estimated_budget|floatformat:"2g" }}</dd>
     <dt>Start date</dt><dd>{{ project.start_date|date:"F j, Y" }}</dd>
     <dt>Target completion</dt><dd>{{ project.target_completion_date|date:"F j, Y" }}</dd>
     <dt>Homeowner</dt><dd>{{ project.owner.display_name }}</dd>
