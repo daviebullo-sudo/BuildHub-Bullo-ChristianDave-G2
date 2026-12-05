@@ -18,6 +18,24 @@ def make_user(username='juan', role=User.Role.HOMEOWNER, email=None):
     )
 
 
+class PublicHomeTests(TestCase):
+    def test_home_displays_landing_page_to_visitors(self):
+        response = self.client.get(reverse('accounts:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Renovation management, simplified')
+        self.assertContains(response, 'Create an account')
+
+    def test_home_sends_authenticated_users_to_dashboard(self):
+        make_user('owner')
+        self.client.login(username='owner', password=PASSWORD)
+        response = self.client.get(reverse('accounts:home'))
+        self.assertRedirects(
+            response,
+            reverse('accounts:dashboard'),
+            fetch_redirect_response=False,
+        )
+
+
 class RegistrationTests(TestCase):
     url = reverse('accounts:register')
 
