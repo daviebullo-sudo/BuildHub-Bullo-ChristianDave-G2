@@ -6,7 +6,14 @@ from accounts.models import User
 from .models import Expense, Material, Project, ProjectTask, Worker
 
 
+class ContractorChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return obj.display_name
+
+
 class ProjectForm(StyledFormMixin, forms.ModelForm):
+    contractor = ContractorChoiceField(queryset=User.objects.none(), required=False)
+
     class Meta:
         model = Project
         fields = (

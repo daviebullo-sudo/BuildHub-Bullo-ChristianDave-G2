@@ -69,6 +69,13 @@ class ProjectCreateTests(TestCase):
         self.client.post(self.url, form_data(contractor=builder.pk))
         self.assertEqual(Project.objects.get().contractor, builder)
 
+    def test_contractor_choices_display_full_name(self):
+        builder = make_user('jamie-contract', User.Role.CONTRACTOR)
+        response = self.client.get(self.url)
+        choices = dict(response.context['form'].fields['contractor'].choices)
+        self.assertIn(builder.display_name, choices.values())
+        self.assertNotIn(builder.username, choices.values())
+
     def test_cannot_assign_a_homeowner_as_contractor(self):
         other = make_user('other', User.Role.HOMEOWNER)
         response = self.client.post(self.url, form_data(contractor=other.pk))
