@@ -192,9 +192,26 @@ def project_progress(request, pk):
     else:
         form = ProjectTaskForm(project=project)
 
+    tasks = list(project.tasks.select_related('created_by', 'worker'))
+    today = timezone.localdate()
+    task_totals = {
+        'all': len(tasks),
+        'todo': sum(task.status == ProjectTask.Status.TO_DO for task in tasks),
+        'in_progress': sum(task.status == ProjectTask.Status.IN_PROGRESS for task in tasks),
+        'done': sum(task.status == ProjectTask.Status.DONE for task in tasks),
+        'overdue': sum(
+            task.due_date is not None
+            and task.due_date < today
+            and task.status != ProjectTask.Status.DONE
+            for task in tasks
+        ),
+    }
+
     return render(request, 'projects/project_progress.html', {
         'project': project,
-        'tasks': project.tasks.select_related('created_by'),
+        'tasks': tasks,
+        'task_totals': task_totals,
+        'today': today,
         'form': form,
         'status_form': ProjectStatusForm(instance=project),
     })
