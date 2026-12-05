@@ -31,6 +31,30 @@ services:
         value: "6543"
       - key: DB_SSLMODE
         value: require
+      - key: DJANGO_EMAIL_BACKEND
+        value: django.core.mail.backends.smtp.EmailBackend
+      - key: DJANGO_EMAIL_HOST
+        sync: false
+      - key: DJANGO_EMAIL_PORT
+        value: "587"
+      - key: DJANGO_EMAIL_HOST_USER
+        sync: false
+      - key: DJANGO_EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DJANGO_EMAIL_USE_TLS
+        value: "True"
+      - key: DJANGO_DEFAULT_FROM_EMAIL
+        sync: false
+      - key: DJANGO_STORAGE_BUCKET
+        sync: false
+      - key: DJANGO_STORAGE_ENDPOINT_URL
+        sync: false
+      - key: DJANGO_STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: DJANGO_STORAGE_SECRET_ACCESS_KEY
+        sync: false
+      - key: DJANGO_STORAGE_REGION
+        sync: false
       - key: DJANGO_SECURE_SSL_REDIRECT
         value: "True"
       - key: DJANGO_SESSION_COOKIE_SECURE

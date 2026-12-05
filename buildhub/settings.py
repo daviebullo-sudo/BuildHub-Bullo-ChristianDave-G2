@@ -20,6 +20,55 @@ def get_env(name, default=None, required=False):
     return value
 
 
+def get_storage_config(env=os.environ):
+    storage_variables = {
+        'bucket_name': 'DJANGO_STORAGE_BUCKET',
+        'endpoint_url': 'DJANGO_STORAGE_ENDPOINT_URL',
+        'access_key': 'DJANGO_STORAGE_ACCESS_KEY_ID',
+        'secret_key': 'DJANGO_STORAGE_SECRET_ACCESS_KEY',
+        'region_name': 'DJANGO_STORAGE_REGION',
+    }
+    configured = {
+        option: env.get(variable, '')
+        for option, variable in storage_variables.items()
+    }
+    if any(configured.values()) and not all(configured.values()):
+        missing = [
+            storage_variables[option]
+            for option, value in configured.items()
+            if not value
+        ]
+        raise ImproperlyConfigured(
+            f'Supabase Storage is partially configured. Set: {", ".join(missing)}.'
+        )
+
+    if all(configured.values()):
+        default_storage = {
+            'BACKEND': 'storages.backends.s3.S3Storage',
+            'OPTIONS': {**configured, 'addressing_style': 'path'},
+        }
+    else:
+        default_storage = {
+            'BACKEND': 'django.core.files.storage.FileSystemStorage'
+        }
+
+    return {
+        'default': default_storage,
+        'staticfiles': {
+            'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        },
+    }
+
+
+def get_email_backend(debug, env=os.environ):
+    return env.get(
+        'DJANGO_EMAIL_BACKEND',
+        'django.core.mail.backends.console.EmailBackend'
+        if debug
+        else 'django.core.mail.backends.smtp.EmailBackend',
+    )
+
+
 DEBUG = get_env('DJANGO_DEBUG', 'True').lower() == 'true'
 SECRET_KEY = get_env(
     'DJANGO_SECRET_KEY',
@@ -125,10 +174,7 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STORAGES = {
-    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
-}
+STORAGES = get_storage_config()
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -137,10 +183,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Use the console backend by default so password-reset emails are visible during
 # local development. Configure SMTP variables for deployed environments.
-EMAIL_BACKEND = get_env(
-    'DJANGO_EMAIL_BACKEND',
-    'django.core.mail.backends.console.EmailBackend',
-)
+EMAIL_BACKEND = get_email_backend(DEBUG)
 EMAIL_HOST = get_env('DJANGO_EMAIL_HOST', '')
 EMAIL_PORT = int(get_env('DJANGO_EMAIL_PORT', '587'))
 EMAIL_HOST_USER = get_env('DJANGO_EMAIL_HOST_USER', '')
