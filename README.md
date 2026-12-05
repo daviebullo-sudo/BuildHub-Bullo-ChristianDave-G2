@@ -84,7 +84,7 @@ python manage.py test accounts
 
 ## Deployment
 
-**Deployment Link:** `Pending Render deployment`
+**Deployment Link:** https://buildhub-bullo-0uts.onrender.com
 
 Test accounts:
 

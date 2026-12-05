@@ -5,7 +5,7 @@
 - Student: Christian Dave A. Bullo
 - Section: G2
 - GitHub Repository: https://github.com/daviebullo-sudo/BuildHub-Bullo-ChristianDave-G2
-- Deployment Link: Pending public Render deployment
+- Deployment Link: https://buildhub-bullo-0uts.onrender.com
 - Submission Date: December 8, 2026
 
 ## 1. Introduction

@@ -14,9 +14,9 @@ services:
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DJANGO_ALLOWED_HOSTS
-        sync: false
+        value: "buildhub-bullo-0uts.onrender.com,localhost,127.0.0.1"
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
-        sync: false
+        value: "https://buildhub-bullo-0uts.onrender.com"
       - key: USE_SQLITE
         value: "False"
       - key: DB_NAME
