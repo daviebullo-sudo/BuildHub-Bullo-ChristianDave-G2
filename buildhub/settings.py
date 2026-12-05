@@ -20,7 +20,7 @@ def get_env(name, default=None, required=False):
     return value
 
 
-DEBUG = get_env('DJANGO_DEBUG', 'False').lower() == 'true'
+DEBUG = get_env('DJANGO_DEBUG', 'True').lower() == 'true'
 SECRET_KEY = get_env(
     'DJANGO_SECRET_KEY',
     'django-insecure-development-only-change-before-deployment'
@@ -32,6 +32,9 @@ ALLOWED_HOSTS = [
     for host in get_env('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
     if host.strip()
 ]
+render_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if render_hostname and render_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_hostname)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -75,9 +78,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'buildhub.wsgi.application'
 
-# Set USE_SQLITE=True in .env to run locally without PostgreSQL (development only).
-# The final submission must use PostgreSQL / Supabase, so set USE_SQLITE=False then.
-USE_SQLITE = get_env('USE_SQLITE', 'False').lower() == 'true'
+# Default to SQLite for local development when .env is absent or USE_SQLITE is omitted.
+# Set USE_SQLITE=False in .env and provide the DB_* values for PostgreSQL/Supabase.
+USE_SQLITE = get_env('USE_SQLITE', 'True').lower() == 'true'
 
 if USE_SQLITE:
     DATABASES = {
@@ -162,3 +165,7 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in get_env('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
 ]
+if render_hostname:
+    render_origin = f'https://{render_hostname}'
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
