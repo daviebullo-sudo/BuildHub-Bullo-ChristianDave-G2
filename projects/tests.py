@@ -396,6 +396,30 @@ class ProgressTests(TestCase):
         task.save(update_fields=['status'])
         self.assertEqual(self.project.progress, 50)
 
+    def test_progress_page_shows_task_totals_and_overdue_count(self):
+        ProjectTask.objects.create(
+            project=self.project,
+            title='Past deadline',
+            due_date=date(2026, 11, 1),
+            status=ProjectTask.Status.TO_DO,
+            created_by=self.owner,
+        )
+        ProjectTask.objects.create(
+            project=self.project,
+            title='Finished task',
+            due_date=date(2026, 12, 15),
+            status=ProjectTask.Status.DONE,
+            created_by=self.owner,
+        )
+        self.client.login(username='progress-owner', password=PASSWORD)
+        response = self.client.get(reverse('projects:progress_detail', args=[self.project.pk]))
+
+        self.assertEqual(response.context['task_totals']['todo'], 1)
+        self.assertEqual(response.context['task_totals']['done'], 1)
+        self.assertEqual(response.context['task_totals']['overdue'], 1)
+        self.assertContains(response, 'Tasks and milestones')
+        self.assertContains(response, 'Overdue')
+
     def test_status_update_and_task_delete(self):
         task = ProjectTask.objects.create(
             project=self.project,

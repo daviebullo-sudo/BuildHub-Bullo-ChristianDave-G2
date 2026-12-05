@@ -2,31 +2,54 @@
 {% block title %}{{ project.title }} Progress | BuildHub{% endblock %}
 {% block content %}
 {% include 'projects/_project_nav.html' with active_section='progress' %}
-<div class="card wide">
-  <div class="page-head">
-    <h1>{{ project.title }} Progress</h1>
-    <span class="badge status-{{ project.status }}">{{ project.get_status_display }}</span>
+<div class="progress-page">
+  <div class="card progress-overview">
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">Manage progress</span>
+        <h1>{{ project.title }}</h1>
+      </div>
+      <span class="badge status-{{ project.status }}">{{ project.get_status_display }}</span>
+    </div>
+
+    <div class="progress-overview-main">
+      <div class="progress-overview-value">
+        <strong>{{ project.progress }}%</strong>
+        <span>overall complete</span>
+      </div>
+      <div class="progress-overview-track">
+        <div class="progress-meta">
+          <strong>Project completion</strong>
+          <span>{{ task_totals.done }} of {{ task_totals.all }} tasks done</span>
+        </div>
+        <div class="progress-track large" aria-label="{{ project.progress }} percent complete">
+          <div class="progress-bar" style="width: {{ project.progress }}%"></div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'projects:project_status' project.pk %}" class="status-form">
+        {% csrf_token %}
+        {% for field in status_form %}
+          {% include 'accounts/_field.html' with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-secondary-solid">Update status</button>
+      </form>
+    </div>
   </div>
 
-  <div class="progress-meta">
-    <strong>{{ project.progress }}% complete</strong>
-    <span>{{ tasks.count }} task{{ tasks.count|pluralize }}</span>
-  </div>
-  <div class="progress-track large" aria-label="{{ project.progress }} percent complete">
-    <div class="progress-bar" style="width: {{ project.progress }}%"></div>
+  <div class="progress-summary">
+    <article class="card metric-card"><span class="metric-label">To do</span><strong>{{ task_totals.todo }}</strong></article>
+    <article class="card metric-card"><span class="metric-label">In progress</span><strong>{{ task_totals.in_progress }}</strong></article>
+    <article class="card metric-card"><span class="metric-label">Completed</span><strong>{{ task_totals.done }}</strong></article>
+    <article class="card metric-card{% if task_totals.overdue %} metric-danger{% endif %}">
+      <span class="metric-label">Overdue</span><strong>{{ task_totals.overdue }}</strong>
+    </article>
   </div>
 
-  <form method="post" action="{% url 'projects:project_status' project.pk %}" class="status-form">
-    {% csrf_token %}
-    {% for field in status_form %}
-      {% include 'accounts/_field.html' with field=field %}
-    {% endfor %}
-    <button type="submit" class="btn">Update project status</button>
-  </form>
-
-  <div class="budget-layout progress-layout">
-    <aside class="card">
-      <h2>Add a task</h2>
+  <div class="progress-layout">
+    <aside class="card progress-add-task">
+      <div class="section-head">
+        <h2>Add task</h2>
+      </div>
       <form method="post" novalidate>
         {% csrf_token %}
         {% for error in form.non_field_errors %}<div class="alert alert-error">{{ error }}</div>{% endfor %}
@@ -37,41 +60,50 @@
       </form>
     </aside>
 
-    <section>
-      <h2>Tasks and milestones</h2>
+    <section class="progress-task-section">
+      <div class="section-head">
+        <h2>Tasks and milestones</h2>
+        <span class="muted">{{ task_totals.all }} total</span>
+      </div>
       {% if tasks %}
-        <div class="card table-wrap">
-          <table class="table">
-            <thead>
-              <tr><th>Task</th><th>Due date</th><th>Status</th><th>Actions</th></tr>
-            </thead>
-            <tbody>
-              {% for task in tasks %}
-                <tr>
-                  <td>
-                    <strong>{{ task.title }}</strong>
-                    {% if task.description %}<br><span class="muted">{{ task.description|linebreaksbr }}</span>{% endif %}
-                    {% if task.worker %}<br><span class="muted">Assigned to: {{ task.worker.name }}</span>{% endif %}
-                  </td>
-                  <td>{% if task.due_date %}{{ task.due_date|date:"M j, Y" }}{% else %}<span class="muted">No date</span>{% endif %}</td>
-                  <td>
-                    <form method="post" action="{% url 'projects:task_status' task.pk %}" class="inline-status-form">
-                      {% csrf_token %}
-                      <select name="status" class="form-control" aria-label="Status for {{ task.title }}" onchange="this.form.submit()">
-                        {% for value, label in task.Status.choices %}
-                          <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                      </select>
-                    </form>
-                  </td>
-                  <td><a class="text-danger" href="{% url 'projects:task_delete' task.pk %}">Delete</a></td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+        <div class="progress-task-list">
+          {% for task in tasks %}
+            <article class="card progress-task-card task-status-{{ task.status }}{% if task.due_date and task.due_date < today and task.status != 'done' %} task-overdue{% endif %}">
+              <div class="progress-task-main">
+                <div class="progress-task-title">
+                  <strong>{{ task.title }}</strong>
+                  {% if task.description %}<p>{{ task.description|linebreaksbr }}</p>{% endif %}
+                </div>
+                <div class="progress-task-meta">
+                  {% if task.worker %}<span><b>Worker</b> {{ task.worker.name }}</span>{% endif %}
+                  <span>
+                    <b>Due</b>
+                    {% if task.due_date %}
+                      {{ task.due_date|date:"M j, Y" }}
+                      {% if task.due_date < today and task.status != 'done' %}<em>Overdue</em>{% endif %}
+                    {% else %}No date{% endif %}
+                  </span>
+                </div>
+              </div>
+              <div class="progress-task-actions">
+                <form method="post" action="{% url 'projects:task_status' task.pk %}" class="inline-status-form">
+                  {% csrf_token %}
+                  <select name="status" class="form-control" aria-label="Status for {{ task.title }}" onchange="this.form.submit()">
+                    {% for value, label in task.Status.choices %}
+                      <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </form>
+                <a class="text-danger" href="{% url 'projects:task_delete' task.pk %}">Delete</a>
+              </div>
+            </article>
+          {% endfor %}
         </div>
       {% else %}
-        <div class="card"><p>No tasks yet. Add a milestone to start tracking progress.</p></div>
+        <div class="card progress-empty">
+          <strong>No tasks yet</strong>
+          <p>Add a milestone to start tracking this project's progress.</p>
+        </div>
       {% endif %}
     </section>
   </div>
