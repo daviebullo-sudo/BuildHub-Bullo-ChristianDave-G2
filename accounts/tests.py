@@ -1,7 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.exceptions import ImproperlyConfigured
 from django.test import TestCase
 from django.urls import reverse
+
+from buildhub.settings import get_email_backend, get_storage_config
 
 User = get_user_model()
 PASSWORD = 'StrongPass#2026'
@@ -16,6 +19,50 @@ def make_user(username='juan', role=User.Role.HOMEOWNER, email=None):
         first_name='Test',
         last_name='User',
     )
+
+
+class DeploymentSettingsTests(TestCase):
+    def test_email_backend_defaults_to_console_locally_and_smtp_in_production(self):
+        self.assertEqual(
+            get_email_backend(debug=True, env={}),
+            'django.core.mail.backends.console.EmailBackend',
+        )
+        self.assertEqual(
+            get_email_backend(debug=False, env={}),
+            'django.core.mail.backends.smtp.EmailBackend',
+        )
+        self.assertEqual(
+            get_email_backend(debug=False, env={'DJANGO_EMAIL_BACKEND': 'custom.Backend'}),
+            'custom.Backend',
+        )
+
+    def test_media_storage_stays_local_when_supabase_storage_is_not_configured(self):
+        config = get_storage_config(env={})
+        self.assertEqual(
+            config['default']['BACKEND'],
+            'django.core.files.storage.FileSystemStorage',
+        )
+
+    def test_supabase_storage_requires_all_credentials_and_uses_path_style(self):
+        storage_env = {
+            'DJANGO_STORAGE_BUCKET': 'profile-photos',
+            'DJANGO_STORAGE_ENDPOINT_URL': 'https://project.storage.supabase.co/storage/v1/s3',
+            'DJANGO_STORAGE_ACCESS_KEY_ID': 'access-key',
+            'DJANGO_STORAGE_SECRET_ACCESS_KEY': 'secret-key',
+            'DJANGO_STORAGE_REGION': 'ap-northeast-2',
+        }
+        config = get_storage_config(env=storage_env)
+        self.assertEqual(config['default']['BACKEND'], 'storages.backends.s3.S3Storage')
+        self.assertEqual(config['default']['OPTIONS']['addressing_style'], 'path')
+        self.assertEqual(config['default']['OPTIONS']['bucket_name'], 'profile-photos')
+
+        partial_env = {
+            key: value
+            for key, value in storage_env.items()
+            if key != 'DJANGO_STORAGE_REGION'
+        }
+        with self.assertRaisesMessage(ImproperlyConfigured, 'DJANGO_STORAGE_REGION'):
+            get_storage_config(env=partial_env)
 
 
 class PublicHomeTests(TestCase):

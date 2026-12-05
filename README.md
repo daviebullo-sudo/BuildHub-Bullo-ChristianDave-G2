@@ -103,4 +103,31 @@ Deployment steps followed:
 6. Gunicorn starts the Django WSGI application instead of Django's development server.
 7. Before submission, verify the public URL, HTTPS response, login, core project features, migration state, static assets, and custom 404 page in an incognito browser.
 
-Static files are served with WhiteNoise. Uploaded profile photos use local filesystem storage and require persistent storage on the hosting platform; configure external object storage before relying on uploads in a containerized or ephemeral deployment.
+### Production email and profile-photo storage
+
+Password-reset messages use SMTP in production (local development continues to
+print email to the console). In Render, set `DJANGO_EMAIL_HOST`,
+`DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_PASSWORD`, and
+`DJANGO_DEFAULT_FROM_EMAIL` to the values supplied by your SMTP provider.
+`DJANGO_EMAIL_PORT` defaults to `587` and `DJANGO_EMAIL_USE_TLS` to `True`.
+Keep provider credentials in Render environment variables, not in this
+repository. Until SMTP is configured, password-reset emails cannot be delivered.
+
+Static files continue to use WhiteNoise. To make profile photos persistent,
+create a private bucket in Supabase Storage and enable S3 access in the Supabase
+Storage settings. Add all five `DJANGO_STORAGE_*` variables in Render:
+
+| Variable | Value |
+| --- | --- |
+| `DJANGO_STORAGE_BUCKET` | The bucket name |
+| `DJANGO_STORAGE_ENDPOINT_URL` | The S3 endpoint shown in Supabase (typically `https://<project-ref>.storage.supabase.co/storage/v1/s3`) |
+| `DJANGO_STORAGE_ACCESS_KEY_ID` | Supabase server-side S3 access key |
+| `DJANGO_STORAGE_SECRET_ACCESS_KEY` | Matching S3 secret key |
+| `DJANGO_STORAGE_REGION` | The region shown in Supabase S3 settings |
+
+These S3 keys have broad storage permissions; keep them only in Render's
+environment and never expose them in browser code. Storage remains local during
+development unless all five variables are set. A partial configuration causes
+Django startup to fail with the missing variable names rather than silently
+falling back to ephemeral storage. Existing uploaded files are not copied
+automatically; re-upload or migrate them when switching storage backends.
