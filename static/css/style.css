@@ -305,7 +305,7 @@ textarea.form-control { resize: vertical; }
 
 .dashboard-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0; }
 .metric-card { min-height: 118px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; }
-.metric-card strong { color: var(--brand); font-size: 1.45rem; }
+.metric-card strong { min-width: 0; color: var(--brand); font-size: 1.45rem; }
 .metric-label { color: var(--muted); font-size: 0.82rem; font-weight: 800; text-transform: uppercase; }
 .metric-danger { border-left: 4px solid var(--danger); }
 .metric-danger strong { color: var(--danger); }
@@ -418,6 +418,7 @@ textarea.form-control { resize: vertical; }
   .calendar-day { min-height: 82px; padding: 0.28rem; }
   .calendar-task { font-size: 0.62rem; padding: 0.18rem; }
   .dashboard-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric-card strong { font-size: clamp(0.9rem, 4vw, 1.15rem); overflow-wrap: anywhere; }
   .dashboard-layout { grid-template-columns: 1fr; }
   .page-head-art { width: 72px; height: 56px; }
   .dashboard-art { display: none; }
@@ -430,4 +431,8 @@ textarea.form-control { resize: vertical; }
   .preview-grid strong { font-size: 0.78rem; }
   .landing-features { grid-template-columns: 1fr; }
   .demo-callout { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 360px) {
+  .dashboard-summary { grid-template-columns: 1fr; }
 }
