@@ -2,7 +2,7 @@
 
 **Final Software Requirements Specification**
 
-- Student: Christian Dave A. Bullo
+- Student: Christian Dave M. Bullo
 - Section: G2
 - GitHub Repository: https://github.com/daviebullo-sudo/BuildHub-Bullo-ChristianDave-G2
 - Deployment Link: https://buildhub-bullo-0uts.onrender.com
@@ -62,10 +62,12 @@ The deployment configuration uses Render, Supabase, PostgreSQL, WhiteNoise, and 
 
 ## 7. Test Accounts
 
-| Role | Username | Password |
-| --- | --- | --- |
-| Homeowner | demo_homeowner | BuildHubTest#2026 |
-| Contractor | demo_contractor | BuildHubTest#2026 |
+| Role | Username |
+| --- | --- |
+| Homeowner | demo_homeowner |
+| Contractor | demo_contractor |
+
+Demo account passwords are shared separately and are intentionally excluded from this repository.
 
 The demo accounts share a sample in-progress kitchen renovation project with expenses, materials, a worker, and a project task.
 
