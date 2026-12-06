@@ -145,6 +145,7 @@ textarea.form-control { resize: vertical; }
 .pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.1rem; }
 .pagination [aria-current="page"] { color: var(--muted); font-weight: 800; }
 .table-wrap { padding: 0; overflow-x: auto; }
+.table-wrap > h2, .table-wrap > p { margin-left: 1.5rem; margin-right: 1.5rem; }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { text-align: left; padding: 0.9rem 1rem; border-bottom: 1px solid #e6e7e2; }
 .table th { background: #edf1ed; color: var(--brand); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -163,7 +164,8 @@ textarea.form-control { resize: vertical; }
 .budget-label { color: var(--muted); font-size: 0.82rem; font-weight: 800; text-transform: uppercase; }
 .budget-layout { display: grid; grid-template-columns: minmax(260px, 0.38fr) 1fr; gap: 1.25rem; align-items: start; }
 .budget-layout h2 { margin-top: 0; color: var(--brand); }
-.expense-history > h2, .expense-history > p { margin-left: 1.5rem; margin-right: 1.5rem; }
+.material-status-form { display: grid; gap: 0.5rem; }
+.material-status-form .btn { justify-self: start; }
 .budget-projects td:last-child { text-align: right; }
 .progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .progress-card h2 { margin: 0; }
