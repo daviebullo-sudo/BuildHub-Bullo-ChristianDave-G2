@@ -85,6 +85,9 @@ a { color: var(--brand-2); }
 .grid .card h2 { margin: 0 0 0.65rem; color: var(--brand); font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; }
 .grid .card p { line-height: 1.55; }
 .grid .card > .btn { align-self: flex-start; margin-top: auto; }
+.dashboard-action-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.65rem; }
+.grid .dashboard-action-head h2 { margin: 0; }
+.dashboard-action-art { width: 76px; height: 58px; flex: 0 0 auto; object-fit: contain; }
 h1, h2, h3 { letter-spacing: 0; }
 h1 { margin-top: 0; color: var(--brand); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 5vw, 3rem); }
 .muted { color: var(--muted); }
