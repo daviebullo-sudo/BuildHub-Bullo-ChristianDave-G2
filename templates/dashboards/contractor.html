@@ -70,10 +70,30 @@
 </div>
 
 <div class="grid">
-  <div class="card"><h2>Assigned Jobs</h2><p>You have <strong>{{ user.assigned_projects.count }}</strong> assigned project{{ user.assigned_projects.count|pluralize }}.</p><a class="btn" href="{% url 'projects:list' %}">View jobs</a></div>
-  <div class="card"><h2>Workers</h2><p>Record workers and assign responsibilities to project tasks.</p><a class="btn" href="{% url 'projects:worker_list' %}">Manage workers</a></div>
-  <div class="card"><h2>Schedule</h2><p>Plan tasks and milestones by date.</p><a class="btn" href="{% url 'projects:schedule' %}">View schedule</a></div>
-  <div class="card"><h2>Costs</h2><p>Track job budgets and recorded expenses.</p><a class="btn" href="{% url 'projects:budget_list' %}">View costs</a></div>
-  <div class="card"><h2>Progress</h2><p>Update job status and track milestones.</p><a class="btn" href="{% url 'projects:progress_list' %}">View progress</a></div>
+  <div class="card">
+    <div class="dashboard-action-head"><img class="dashboard-action-art" src="{% static 'images/feature-planning.svg' %}" alt=""><h2>Assigned Jobs</h2></div>
+    <p>You have <strong>{{ user.assigned_projects.count }}</strong> assigned project{{ user.assigned_projects.count|pluralize }}.</p>
+    <a class="btn" href="{% url 'projects:list' %}">View jobs</a>
+  </div>
+  <div class="card">
+    <div class="dashboard-action-head"><img class="dashboard-action-art" src="{% static 'images/feature-materials.svg' %}" alt=""><h2>Workers</h2></div>
+    <p>Record workers and assign responsibilities to project tasks.</p>
+    <a class="btn" href="{% url 'projects:worker_list' %}">Manage workers</a>
+  </div>
+  <div class="card">
+    <div class="dashboard-action-head"><img class="dashboard-action-art" src="{% static 'images/feature-progress.svg' %}" alt=""><h2>Schedule</h2></div>
+    <p>Plan tasks and milestones by date.</p>
+    <a class="btn" href="{% url 'projects:schedule' %}">View schedule</a>
+  </div>
+  <div class="card">
+    <div class="dashboard-action-head"><img class="dashboard-action-art" src="{% static 'images/feature-budget.svg' %}" alt=""><h2>Costs</h2></div>
+    <p>Track job budgets and recorded expenses.</p>
+    <a class="btn" href="{% url 'projects:budget_list' %}">View costs</a>
+  </div>
+  <div class="card">
+    <div class="dashboard-action-head"><img class="dashboard-action-art" src="{% static 'images/feature-progress.svg' %}" alt=""><h2>Progress</h2></div>
+    <p>Update job status and track milestones.</p>
+    <a class="btn" href="{% url 'projects:progress_list' %}">View progress</a>
+  </div>
 </div>
 {% endblock %}
