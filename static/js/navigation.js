@@ -1,4 +1,22 @@
 (() => {
+  const themeToggle = document.querySelector('.theme-toggle');
+  const setTheme = (dark) => {
+    document.documentElement.classList.toggle('dark-theme', dark);
+    localStorage.setItem('buildhub-theme', dark ? 'dark' : 'light');
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeToggle.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
+      themeToggle.setAttribute('aria-pressed', String(dark));
+    }
+  };
+
+  if (themeToggle) {
+    setTheme(document.documentElement.classList.contains('dark-theme'));
+    themeToggle.addEventListener('click', () => {
+      setTheme(!document.documentElement.classList.contains('dark-theme'));
+    });
+  }
+
   const button = document.querySelector('.navbar-toggle');
   const navigation = document.getElementById('site-navigation');
   if (!button || !navigation) return;

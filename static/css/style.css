@@ -129,6 +129,31 @@ a { color: var(--brand-2); }
   gap: 0.55rem;
   white-space: nowrap;
 }
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #bfc7c2;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--brand); background: #f2f4f2; }
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme-icon-sun { display: none; }
+.dark-theme .theme-icon-moon { display: none; }
+.dark-theme .theme-icon-sun { display: block; }
 .navbar-icon-link {
   width: 38px;
   height: 38px;
@@ -486,6 +511,101 @@ textarea.form-control { resize: vertical; }
 .demo-callout .btn { background: var(--accent); border-color: var(--accent); color: #2b302e; }
 .demo-panel { display: grid; gap: 0.22rem; margin: 0 0 1.25rem; padding: 0.85rem; border: 1px solid #d5ddd8; border-radius: 6px; background: #edf3ef; }
 .demo-panel code { color: var(--brand); }
+
+.dark-theme {
+  --bg: #111816;
+  --surface: #1a2421;
+  --text: #edf3ef;
+  --muted: #adbab5;
+  --line: #405049;
+  --shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+}
+.dark-theme body {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    var(--bg);
+  background-size: 24px 24px;
+  color: var(--text);
+}
+.dark-theme .navbar {
+  background: #17201e;
+  border-color: #53635d;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.24);
+}
+.dark-theme .navbar a,
+.dark-theme .navbar .link-button,
+.dark-theme .navbar .brand,
+.dark-theme .theme-toggle,
+.dark-theme .navbar-logout button { color: var(--text); }
+.dark-theme .navbar-profile,
+.dark-theme .navbar-icon-link,
+.dark-theme .navbar-logout button,
+.dark-theme .theme-toggle,
+.dark-theme .navbar-login { border-color: #697770; }
+.dark-theme .navbar-profile:hover,
+.dark-theme .navbar-icon-link:hover,
+.dark-theme .navbar-logout button:hover,
+.dark-theme .theme-toggle:hover,
+.dark-theme .navbar-login:hover { background: #26332f; border-color: #91a69d; }
+.dark-theme .navbar-profile span,
+.dark-theme .navbar-profile img { background: #2d4039; color: #edf3ef; }
+.dark-theme .navbar-register { border-color: #8fb5a6; }
+.dark-theme .card,
+.dark-theme .landing-preview,
+.dark-theme .project-nav,
+.dark-theme .demo-panel,
+.dark-theme .progress-task-card,
+.dark-theme .schedule-panel,
+.dark-theme .calendar {
+  background: var(--surface);
+  border-color: #405049;
+  color: var(--text);
+}
+.dark-theme h1,
+.dark-theme h2,
+.dark-theme h3,
+.dark-theme .grid .card h2,
+.dark-theme .progress-card h2 a,
+.dark-theme .budget-layout h2,
+.dark-theme .progress-meta strong,
+.dark-theme .preview-head strong,
+.dark-theme .preview-head span,
+.dark-theme .table a,
+.dark-theme .project-nav a.active { color: #dfeae5; }
+.dark-theme .muted,
+.dark-theme .landing-copy p,
+.dark-theme .help,
+.dark-theme .details dt,
+.dark-theme .budget-label,
+.dark-theme .preview-grid span { color: var(--muted); }
+.dark-theme .form-control,
+.dark-theme input,
+.dark-theme textarea,
+.dark-theme select {
+  background: #202d29;
+  border-color: #5b6963;
+  color: var(--text);
+}
+.dark-theme .form-control:focus { border-color: var(--accent); }
+.dark-theme .table th,
+.dark-theme .preview-grid div,
+.dark-theme .project-nav a:hover,
+.dark-theme .calendar-day,
+.dark-theme .progress-track,
+.dark-theme .table tbody tr:hover { background: #26332f; }
+.dark-theme .table th,
+.dark-theme .table td { border-color: #405049; color: var(--text); }
+.dark-theme .badge-soon { background: #2c3935; color: #bdc9c4; }
+.dark-theme .alert-success { background: #1d332b; }
+.dark-theme .alert-error { background: #3a2928; }
+.dark-theme .alert-info { background: #22332f; }
+.dark-theme .btn-secondary,
+.dark-theme .btn-secondary-solid { color: #dfeae5; border-color: #718179; }
+.dark-theme .btn-secondary:hover,
+.dark-theme .btn-secondary-solid:hover { background: #26332f; color: #dfeae5; }
+.dark-theme .demo-callout { border: 1px solid #405049; }
+.dark-theme .navbar-toggle { border-color: #697770; color: var(--text); }
 
 @media (max-width: 760px) {
   .navbar-inner {
