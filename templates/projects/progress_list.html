@@ -1,8 +1,10 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Progress | BuildHub{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>Project Progress</h1>
+  <img class="page-head-art" src="{% static 'images/feature-progress.svg' %}" alt="">
 </div>
 {% if projects %}
   <div class="progress-grid">

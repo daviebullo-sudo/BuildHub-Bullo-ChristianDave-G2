@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Homeowner Dashboard | BuildHub{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -6,6 +7,7 @@
     <h1>Homeowner Dashboard</h1>
     <p class="muted">Welcome, {{ user.display_name }}. Manage your renovation projects here.</p>
   </div>
+  <img class="dashboard-art" src="{% static 'images/feature-progress.svg' %}" alt="">
   <a class="btn" href="{% url 'projects:create' %}">New project</a>
 </div>
 

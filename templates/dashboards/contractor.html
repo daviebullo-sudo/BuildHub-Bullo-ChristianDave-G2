@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Contractor Dashboard | BuildHub{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -6,6 +7,7 @@
     <h1>Contractor Dashboard</h1>
     <p class="muted">Welcome, {{ user.display_name }}. Coordinate workers, jobs, and schedules here.</p>
   </div>
+  <img class="dashboard-art" src="{% static 'images/feature-materials.svg' %}" alt="">
 </div>
 
 <div class="dashboard-summary">

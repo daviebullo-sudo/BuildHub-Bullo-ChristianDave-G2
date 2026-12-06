@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}BuildHub | Renovation Project Management{% endblock %}
 {% block content %}
 <section class="landing-hero">
@@ -11,32 +12,38 @@
       <a class="btn btn-secondary" href="{% url 'accounts:login' %}">Log in</a>
     </div>
   </div>
-  <div class="landing-preview" aria-label="BuildHub feature preview">
-    <div class="preview-head">
-      <span>Kitchen Renovation</span>
-      <strong>68%</strong>
-    </div>
-    <div class="progress-track large"><div class="progress-bar" style="width:68%"></div></div>
-    <div class="preview-grid">
-      <div><span>Budget</span><strong>PHP 250K</strong></div>
-      <div><span>Spent</span><strong>PHP 42K</strong></div>
-      <div><span>Tasks</span><strong>8 active</strong></div>
+  <div class="landing-art">
+    <img class="landing-hero-image" src="{% static 'images/renovation-hero.svg' %}" alt="">
+    <div class="landing-preview" aria-label="BuildHub feature preview">
+      <div class="preview-head">
+        <span>Kitchen Renovation</span>
+        <strong>68%</strong>
+      </div>
+      <div class="progress-track large"><div class="progress-bar" style="width:68%"></div></div>
+      <div class="preview-grid">
+        <div><span>Budget</span><strong>PHP 250K</strong></div>
+        <div><span>Spent</span><strong>PHP 42K</strong></div>
+        <div><span>Tasks</span><strong>8 active</strong></div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="landing-features" aria-label="BuildHub features">
   <article class="card">
+    <img class="feature-art" src="{% static 'images/feature-planning.svg' %}" alt="">
     <span class="feature-number">01</span>
     <h2>Project planning</h2>
     <p>Create renovation projects with budgets, locations, timelines, statuses, and assigned contractors.</p>
   </article>
   <article class="card">
+    <img class="feature-art" src="{% static 'images/feature-budget.svg' %}" alt="">
     <span class="feature-number">02</span>
     <h2>Cost &amp; materials</h2>
     <p>Record expenses and track material quantities and purchase status without separate spreadsheets.</p>
   </article>
   <article class="card">
+    <img class="feature-art" src="{% static 'images/feature-progress.svg' %}" alt="">
     <span class="feature-number">03</span>
     <h2>Progress control</h2>
     <p>Manage workers and milestones, follow overdue work, and see completion at a glance.</p>

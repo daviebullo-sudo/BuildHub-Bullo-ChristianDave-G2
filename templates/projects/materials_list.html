@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Materials | BuildHub{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -6,6 +7,7 @@
     <h1>Materials</h1>
     <p class="muted">Track material quantities and purchase status by project.</p>
   </div>
+  <img class="page-head-art" src="{% static 'images/feature-materials.svg' %}" alt="">
 </div>
 
 {% if projects %}

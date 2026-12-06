@@ -1,9 +1,11 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{{ project.title }} | BuildHub{% endblock %}
 {% block content %}
 <div class="card narrow wide">
   <div class="page-head">
     <h1>{{ project.title }}</h1>
+    <img class="page-head-art" src="{% static 'images/feature-planning.svg' %}" alt="">
     <span class="badge status-{{ project.status }}">{{ project.get_status_display }}</span>
   </div>
   {% include 'projects/_project_nav.html' with active_section='overview' %}

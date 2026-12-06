@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Budget: {{ project.title }} | BuildHub{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -6,6 +7,7 @@
     <h1>{{ project.title }} Budget</h1>
     <p class="muted">{{ project.location|default:"Location not provided" }}</p>
   </div>
+  <img class="page-head-art" src="{% static 'images/feature-budget.svg' %}" alt="">
   <a class="btn btn-secondary-solid" href="{% url 'projects:budget_list' %}">Back to budgets</a>
 </div>
 

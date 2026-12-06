@@ -1,8 +1,10 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{% if user.role == 'contractor' %}Assigned Jobs{% else %}My Projects{% endif %} | BuildHub{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>{% if user.role == 'contractor' %}Assigned Jobs{% else %}My Projects{% endif %}</h1>
+  <img class="page-head-art" src="{% static 'images/feature-planning.svg' %}" alt="">
   {% if user.role == 'homeowner' %}
     <a class="btn" href="{% url 'projects:create' %}">New project</a>
   {% endif %}
