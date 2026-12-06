@@ -11,7 +11,11 @@
 <body>
   <header class="navbar">
     <a class="brand" href="{% url 'accounts:home' %}">BuildHub</a>
-    <nav>
+    <button class="navbar-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" hidden>
+      <span class="navbar-toggle-icon" aria-hidden="true"></span>
+      <span>Menu</span>
+    </button>
+    <nav id="site-navigation" aria-label="Primary navigation">
       {% if user.is_authenticated %}
         <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
         {% if user.role == 'homeowner' %}
@@ -49,5 +53,6 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+  <script src="{% static 'js/navigation.js' %}" defer></script>
 </body>
 </html>

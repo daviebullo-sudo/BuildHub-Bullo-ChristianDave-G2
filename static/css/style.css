@@ -36,6 +36,33 @@ a { color: var(--brand-2); }
 }
 .navbar nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .navbar nav > * { align-self: center; }
+.navbar-toggle[hidden], .navbar nav[hidden] { display: none; }
+.navbar-toggle {
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(248, 245, 237, 0.38);
+  border-radius: 6px;
+  background: transparent;
+  color: #f8f5ed;
+  font: 700 0.92rem "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.navbar-toggle:hover { border-color: var(--accent); }
+.navbar-toggle:focus-visible { outline: 3px solid rgba(211, 155, 69, 0.55); outline-offset: 2px; }
+.navbar-toggle-icon { position: relative; width: 18px; height: 2px; background: currentColor; }
+.navbar-toggle-icon::before, .navbar-toggle-icon::after {
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+.navbar-toggle-icon::before { top: -6px; }
+.navbar-toggle-icon::after { top: 6px; }
 .navbar a, .navbar .link-button, .nav-disabled {
   color: #f8f5ed;
   text-decoration: none;
@@ -355,8 +382,17 @@ textarea.form-control { resize: vertical; }
 .demo-panel code { color: var(--brand); }
 
 @media (max-width: 760px) {
-  .navbar { align-items: flex-start; flex-direction: column; }
-  .navbar nav { width: 100%; justify-content: flex-start; gap: 0.25rem 0.8rem; }
+  .navbar { align-items: center; flex-direction: row; flex-wrap: wrap; }
+  .navbar-toggle:not([hidden]) { display: inline-flex; margin-left: auto; }
+  .navbar nav:not([hidden]) {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(248, 245, 237, 0.2);
+    gap: 0.15rem;
+  }
+  .navbar nav > * { align-self: stretch; }
   .navbar a, .navbar .link-button, .nav-disabled { margin-left: 0; }
   .container { margin-top: 1.25rem; }
   .grid { grid-template-columns: 1fr; }
