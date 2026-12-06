@@ -80,10 +80,11 @@ a { color: var(--brand-2); }
 }
 .card.narrow { max-width: 480px; margin: 0 auto; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.1rem; margin-top: 1.25rem; }
-.grid .card { position: relative; min-height: 190px; transition: transform 180ms ease, box-shadow 180ms ease; }
+.grid .card { position: relative; min-height: 190px; display: flex; flex-direction: column; transition: transform 180ms ease, box-shadow 180ms ease; }
 .grid .card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(31, 52, 44, 0.12); }
 .grid .card h2 { margin: 0 0 0.65rem; color: var(--brand); font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; }
 .grid .card p { line-height: 1.55; }
+.grid .card > .btn { align-self: flex-start; margin-top: auto; }
 h1, h2, h3 { letter-spacing: 0; }
 h1 { margin-top: 0; color: var(--brand); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 5vw, 3rem); }
 .muted { color: var(--muted); }
