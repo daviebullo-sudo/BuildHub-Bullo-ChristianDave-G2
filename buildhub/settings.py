@@ -1,5 +1,6 @@
 """Django settings for the BuildHub project."""
 import os
+import warnings
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -18,6 +19,46 @@ def get_env(name, default=None, required=False):
             f'Missing required environment variable: {name}. Add it to your .env file.'
         )
     return value
+
+
+def _get_default_storage(env):
+    s3_env_names = (
+        'SUPABASE_S3_ACCESS_KEY_ID',
+        'SUPABASE_S3_SECRET_ACCESS_KEY',
+        'SUPABASE_S3_BUCKET',
+        'SUPABASE_S3_ENDPOINT_URL',
+        'SUPABASE_S3_REGION',
+    )
+    s3_env = {name: (env.get(name) or '').strip() for name in s3_env_names}
+    configured_s3_env = {name: value for name, value in s3_env.items() if value}
+
+    if configured_s3_env and len(configured_s3_env) != len(s3_env):
+        missing_s3_settings = sorted(set(s3_env) - set(configured_s3_env))
+        warnings.warn(
+            'Incomplete Supabase S3 configuration; missing '
+            + ', '.join(missing_s3_settings)
+            + '. Using local filesystem storage for media; profile photos may not '
+            'persist across deploys. Configure all SUPABASE_S3_* settings to enable '
+            'persistent storage.',
+            RuntimeWarning,
+            stacklevel=2,
+        )
+
+    if len(configured_s3_env) != len(s3_env):
+        return {'BACKEND': 'django.core.files.storage.FileSystemStorage'}
+
+    return {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': {
+            'access_key': s3_env['SUPABASE_S3_ACCESS_KEY_ID'],
+            'secret_key': s3_env['SUPABASE_S3_SECRET_ACCESS_KEY'],
+            'bucket_name': s3_env['SUPABASE_S3_BUCKET'],
+            'endpoint_url': s3_env['SUPABASE_S3_ENDPOINT_URL'],
+            'region_name': s3_env['SUPABASE_S3_REGION'],
+            'addressing_style': 'path',
+            'file_overwrite': False,
+        },
+    }
 
 
 DEBUG = get_env('DJANGO_DEBUG', 'True').lower() == 'true'
@@ -125,40 +166,8 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-
-supabase_s3_env = {
-    'SUPABASE_S3_ACCESS_KEY_ID': get_env('SUPABASE_S3_ACCESS_KEY_ID'),
-    'SUPABASE_S3_SECRET_ACCESS_KEY': get_env('SUPABASE_S3_SECRET_ACCESS_KEY'),
-    'SUPABASE_S3_BUCKET': get_env('SUPABASE_S3_BUCKET'),
-    'SUPABASE_S3_ENDPOINT_URL': get_env('SUPABASE_S3_ENDPOINT_URL'),
-    'SUPABASE_S3_REGION': get_env('SUPABASE_S3_REGION'),
-}
-configured_s3_env = {name: value for name, value in supabase_s3_env.items() if value}
-if configured_s3_env and len(configured_s3_env) != len(supabase_s3_env):
-    missing_s3_settings = sorted(set(supabase_s3_env) - set(configured_s3_env))
-    raise ImproperlyConfigured(
-        'Missing Supabase Storage settings: '
-        + ', '.join(missing_s3_settings)
-    )
-
-default_storage = (
-    {
-        'BACKEND': 'storages.backends.s3.S3Storage',
-        'OPTIONS': {
-            'access_key': supabase_s3_env['SUPABASE_S3_ACCESS_KEY_ID'],
-            'secret_key': supabase_s3_env['SUPABASE_S3_SECRET_ACCESS_KEY'],
-            'bucket_name': supabase_s3_env['SUPABASE_S3_BUCKET'],
-            'endpoint_url': supabase_s3_env['SUPABASE_S3_ENDPOINT_URL'],
-            'region_name': supabase_s3_env['SUPABASE_S3_REGION'],
-            'addressing_style': 'path',
-            'file_overwrite': False,
-        },
-    }
-    if configured_s3_env
-    else {'BACKEND': 'django.core.files.storage.FileSystemStorage'}
-)
 STORAGES = {
-    'default': default_storage,
+    'default': _get_default_storage(os.environ),
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
 

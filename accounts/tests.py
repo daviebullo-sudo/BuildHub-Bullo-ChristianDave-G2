@@ -9,6 +9,8 @@ from django.urls import reverse
 
 from PIL import Image
 
+from buildhub.settings import _get_default_storage
+
 User = get_user_model()
 PASSWORD = 'StrongPass#2026'
 
@@ -39,6 +41,25 @@ class PublicHomeTests(TestCase):
             response,
             reverse('accounts:dashboard'),
             fetch_redirect_response=False,
+        )
+
+
+class MediaStorageSettingsTests(TestCase):
+    def test_incomplete_supabase_configuration_warns_and_uses_local_storage(self):
+        env = {
+            'SUPABASE_S3_ACCESS_KEY_ID': '',
+            'SUPABASE_S3_SECRET_ACCESS_KEY': '',
+            'SUPABASE_S3_BUCKET': 'profile-photos',
+            'SUPABASE_S3_ENDPOINT_URL': 'https://example.storage.supabase.co/storage/v1/s3',
+            'SUPABASE_S3_REGION': '',
+        }
+
+        with self.assertWarnsRegex(RuntimeWarning, 'Using local filesystem storage'):
+            storage = _get_default_storage(env)
+
+        self.assertEqual(
+            storage['BACKEND'],
+            'django.core.files.storage.FileSystemStorage',
         )
 
 
