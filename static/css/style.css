@@ -163,6 +163,7 @@ textarea.form-control { resize: vertical; }
 .budget-label { color: var(--muted); font-size: 0.82rem; font-weight: 800; text-transform: uppercase; }
 .budget-layout { display: grid; grid-template-columns: minmax(260px, 0.38fr) 1fr; gap: 1.25rem; align-items: start; }
 .budget-layout h2 { margin-top: 0; color: var(--brand); }
+.expense-history > h2, .expense-history > p { margin-left: 1.5rem; margin-right: 1.5rem; }
 .budget-projects td:last-child { text-align: right; }
 .progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .progress-card h2 { margin: 0; }
