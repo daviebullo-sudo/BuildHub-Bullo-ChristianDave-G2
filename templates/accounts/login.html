@@ -3,6 +3,12 @@
 {% block content %}
 <div class="card narrow">
   <h1>Log in</h1>
+  <div class="demo-panel" aria-label="Demo account information">
+    <strong>Demo accounts</strong>
+    <span>Homeowner: <code>demo_homeowner</code></span>
+    <span>Contractor: <code>demo_contractor</code></span>
+    <span>Password: <code>BuildHubTest#2026</code></span>
+  </div>
   <form method="post" novalidate>
     {% csrf_token %}
     {% for error in form.non_field_errors %}<div class="alert alert-error">{{ error }}</div>{% endfor %}

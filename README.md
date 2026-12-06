@@ -81,3 +81,26 @@ python manage.py test accounts
 | `/projects/<id>/materials/` | Owner or assigned contractor | Add materials, update purchase status, and delete materials |
 | `/projects/progress/` | Owner or assigned contractor | View project completion percentages |
 | `/projects/<id>/progress/` | Owner or assigned contractor | Update project status and manage tasks/milestones |
+
+## Deployment
+
+**Deployment Link:** https://buildhub-bullo-0uts.onrender.com
+
+Test accounts:
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Homeowner | `demo_homeowner` | `BuildHubTest#2026` |
+| Contractor | `demo_contractor` | `BuildHubTest#2026` |
+
+Deployment steps followed:
+
+1. Created a hosted PostgreSQL database in Supabase and selected transaction pooler port `6543`.
+2. Created a Render Web Service from the repository using `render.yaml`.
+3. Configured `DJANGO_SECRET_KEY`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, and `DB_SSLMODE` as Render environment variables.
+4. Set `DJANGO_DEBUG=False`, HTTPS cookie settings, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_CSRF_TRUSTED_ORIGINS` for the Render domain.
+5. Render runs `build.sh` to install dependencies, collect static files with WhiteNoise, and apply migrations.
+6. Gunicorn starts the Django WSGI application instead of Django's development server.
+7. Before submission, verify the public URL, HTTPS response, login, core project features, migration state, static assets, and custom 404 page in an incognito browser.
+
+Static files are served with WhiteNoise. To persist profile photos across Render deploys, create a bucket in Supabase Storage and generate an S3 access-key pair under **Storage → Settings → S3 Access Keys**. Set `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`, `SUPABASE_S3_BUCKET`, `SUPABASE_S3_ENDPOINT_URL` (`https://<project-ref>.storage.supabase.co/storage/v1/s3`), and `SUPABASE_S3_REGION` in Render's environment variables. Keep the secret key server-side. If none of these variables are set, local filesystem storage is used; if only some are set, startup fails with a configuration error.

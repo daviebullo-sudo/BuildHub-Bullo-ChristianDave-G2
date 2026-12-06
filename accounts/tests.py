@@ -1,7 +1,13 @@
+from io import BytesIO
+from tempfile import TemporaryDirectory
+
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
+
+from PIL import Image
 
 User = get_user_model()
 PASSWORD = 'StrongPass#2026'
@@ -16,6 +22,24 @@ def make_user(username='juan', role=User.Role.HOMEOWNER, email=None):
         first_name='Test',
         last_name='User',
     )
+
+
+class PublicHomeTests(TestCase):
+    def test_home_displays_landing_page_to_visitors(self):
+        response = self.client.get(reverse('accounts:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Renovation management, simplified')
+        self.assertContains(response, 'Create an account')
+
+    def test_home_sends_authenticated_users_to_dashboard(self):
+        make_user('owner')
+        self.client.login(username='owner', password=PASSWORD)
+        response = self.client.get(reverse('accounts:home'))
+        self.assertRedirects(
+            response,
+            reverse('accounts:dashboard'),
+            fetch_redirect_response=False,
+        )
 
 
 class RegistrationTests(TestCase):
@@ -249,6 +273,27 @@ class ProfileTests(TestCase):
         self.user.refresh_from_db()
         self.assertEqual(self.user.first_name, 'Juan')
         self.assertEqual(self.user.contact_number, '+63 912 345 6789')
+
+    def test_uploaded_profile_photo_is_saved_and_displayed(self):
+        image_buffer = BytesIO()
+        Image.new('RGB', (1, 1)).save(image_buffer, format='PNG')
+        image = SimpleUploadedFile(
+            'profile.png',
+            image_buffer.getvalue(),
+            content_type='image/png',
+        )
+
+        with TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
+            response = self.client.post(
+                self.edit_url,
+                self.edit_data(profile_photo=image),
+                follow=True,
+            )
+
+        self.assertRedirects(response, reverse('accounts:profile'))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.profile_photo.name.startswith('profile_photos/'))
+        self.assertContains(response, '/media/profile_photos/')
 
     def test_cannot_use_another_users_email(self):
         make_user('other', email='taken@example.com')

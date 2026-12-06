@@ -24,7 +24,7 @@
   </a>
   <a class="card metric-card" href="{% url 'projects:budget_list' %}">
     <span class="metric-label">Budget remaining</span>
-    <strong>PHP {{ remaining_budget|floatformat:2 }}</strong>
+    <strong>PHP {{ remaining_budget|floatformat:"2g" }}</strong>
   </a>
 </div>
 
