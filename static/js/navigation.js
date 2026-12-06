@@ -3,7 +3,7 @@
   const navigation = document.getElementById('site-navigation');
   if (!button || !navigation) return;
 
-  const mobileViewport = window.matchMedia('(max-width: 760px)');
+  const mobileViewport = window.matchMedia('(max-width: 1100px)');
   const setExpanded = (expanded) => {
     button.setAttribute('aria-expanded', String(expanded));
     button.hidden = !mobileViewport.matches;

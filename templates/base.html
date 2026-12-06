@@ -10,37 +10,62 @@
 </head>
 <body>
   <header class="navbar">
-    <a class="brand" href="{% url 'accounts:home' %}">BuildHub</a>
-    <button class="navbar-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" hidden>
-      <span class="navbar-toggle-icon" aria-hidden="true"></span>
-      <span>Menu</span>
-    </button>
-    <nav id="site-navigation" aria-label="Primary navigation">
-      {% if user.is_authenticated %}
-        <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
-        {% if user.role == 'homeowner' %}
-          <a href="{% url 'projects:list' %}">My Projects</a>
-          <a href="{% url 'projects:budget_list' %}">Budget</a>
-          <a href="{% url 'projects:materials_list' %}">Materials</a>
-          <a href="{% url 'projects:progress_list' %}">Progress</a>
-        {% elif user.role == 'contractor' %}
-          <a href="{% url 'projects:list' %}">Assigned Jobs</a>
-          <a href="{% url 'projects:budget_list' %}">Costs</a>
-          <a href="{% url 'projects:materials_list' %}">Materials</a>
-          <a href="{% url 'projects:progress_list' %}">Progress</a>
-          <a href="{% url 'projects:schedule' %}">Schedule</a>
-          <a href="{% url 'projects:worker_list' %}">Workers</a>
-        {% endif %}
-        <a href="{% url 'accounts:profile' %}">Profile</a>
-        <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
-          {% csrf_token %}
-          <button type="submit" class="link-button">Log out</button>
-        </form>
-      {% else %}
-        <a href="{% url 'accounts:login' %}">Log in</a>
-        <a href="{% url 'accounts:register' %}">Register</a>
-      {% endif %}
-    </nav>
+    <div class="navbar-inner">
+      <a class="brand" href="{% url 'accounts:home' %}" aria-label="BuildHub home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        <span>BuildHub</span>
+      </a>
+      <button class="navbar-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" hidden>
+        <span class="navbar-toggle-icon" aria-hidden="true"></span>
+        <span>Menu</span>
+      </button>
+      <nav id="site-navigation" aria-label="Primary navigation">
+        <div class="navbar-main-links">
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
+            {% if user.role == 'homeowner' %}
+              <a href="{% url 'projects:list' %}">Projects</a>
+              <a href="{% url 'projects:budget_list' %}">Budget</a>
+              <a href="{% url 'projects:materials_list' %}">Materials</a>
+              <a href="{% url 'projects:progress_list' %}">Progress</a>
+            {% elif user.role == 'contractor' %}
+              <a href="{% url 'projects:list' %}">Jobs</a>
+              <a href="{% url 'projects:budget_list' %}">Costs</a>
+              <a href="{% url 'projects:materials_list' %}">Materials</a>
+              <a href="{% url 'projects:progress_list' %}">Progress</a>
+              <a href="{% url 'projects:schedule' %}">Schedule</a>
+              <a href="{% url 'projects:worker_list' %}">Workers</a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'accounts:login' %}">Find Pros</a>
+            <a href="{% url 'accounts:login' %}">Project Tools</a>
+            <a href="{% url 'accounts:register' %}">Get Started</a>
+          {% endif %}
+        </div>
+
+        <div class="navbar-actions">
+          {% if user.is_authenticated %}
+            <a class="navbar-profile" href="{% url 'accounts:profile' %}" aria-label="Open profile">
+              {% if profile_user.profile_photo %}
+                <img src="{{ user.profile_photo.url }}" alt="">
+              {% else %}
+                <span>{{ user.username|slice:":1"|upper }}</span>
+              {% endif %}
+              <strong>{{ user.display_name|default:user.username }}</strong>
+            </a>
+            <form method="post" action="{% url 'accounts:logout' %}" class="navbar-logout">
+              {% csrf_token %}
+              <button type="submit" aria-label="Log out" title="Log out">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path></svg>
+              </button>
+            </form>
+          {% else %}
+            <a class="navbar-login" href="{% url 'accounts:login' %}">Log in</a>
+            <a class="navbar-register" href="{% url 'accounts:register' %}">Register</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
   </header>
 
   <main class="container">
