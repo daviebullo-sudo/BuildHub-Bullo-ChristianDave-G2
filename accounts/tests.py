@@ -32,6 +32,10 @@ class PublicHomeTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Renovation management, simplified')
         self.assertContains(response, 'Create an account')
+        self.assertContains(response, 'BuildHub home')
+        self.assertNotContains(response, 'Find Pros')
+        self.assertNotContains(response, 'Project Tools')
+        self.assertNotContains(response, 'Get Started')
 
     def test_home_sends_authenticated_users_to_dashboard(self):
         make_user('owner')
