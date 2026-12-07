@@ -142,6 +142,7 @@ a { color: var(--brand-2); }
   color: var(--text);
   cursor: pointer;
 }
+.theme-toggle-mobile { display: none; }
 .theme-toggle:hover { border-color: var(--brand); background: #f2f4f2; }
 .theme-toggle svg {
   width: 20px;
@@ -618,6 +619,7 @@ textarea.form-control { resize: vertical; }
 .dark-theme .navbar-logout button:hover,
 .dark-theme .theme-toggle:hover,
 .dark-theme .navbar-login:hover { background: #26332f; border-color: #91a69d; }
+.dark-theme .theme-toggle { background: #26332f; color: #f3d28b; }
 .dark-theme .navbar-profile span,
 .dark-theme .navbar-profile img { background: #2d4039; color: #edf3ef; }
 .dark-theme .navbar-register { border-color: #8fb5a6; }
@@ -688,6 +690,8 @@ textarea.form-control { resize: vertical; }
   }
 
   .navbar-toggle:not([hidden]) { display: inline-flex; margin-left: auto; }
+  .theme-toggle-mobile:not([hidden]) { display: inline-flex; }
+  .navbar-actions > .theme-toggle { display: none; }
   .navbar nav:not([hidden]) {
     flex-basis: 100%;
     align-items: stretch;
@@ -760,6 +764,8 @@ textarea.form-control { resize: vertical; }
     padding-bottom: 0.65rem;
   }
   .navbar-toggle:not([hidden]) { display: inline-flex; margin-left: auto; }
+  .theme-toggle-mobile:not([hidden]) { display: inline-flex; }
+  .navbar-actions > .theme-toggle { display: none; }
   .navbar nav:not([hidden]) {
     flex-basis: 100%;
     grid-template-columns: 1fr;

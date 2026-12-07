@@ -36,6 +36,7 @@ class PublicHomeTests(TestCase):
         self.assertNotContains(response, 'Find Pros')
         self.assertNotContains(response, 'Project Tools')
         self.assertNotContains(response, 'Get Started')
+        self.assertContains(response, 'theme-toggle-mobile')
 
     def test_home_sends_authenticated_users_to_dashboard(self):
         make_user('owner')

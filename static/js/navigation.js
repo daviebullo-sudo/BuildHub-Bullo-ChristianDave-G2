@@ -1,20 +1,20 @@
 (() => {
-  const themeToggle = document.querySelector('.theme-toggle');
+  const themeToggles = document.querySelectorAll('.theme-toggle');
   const setTheme = (dark) => {
     document.documentElement.classList.toggle('dark-theme', dark);
     localStorage.setItem('buildhub-theme', dark ? 'dark' : 'light');
-    if (themeToggle) {
+    themeToggles.forEach((themeToggle) => {
       themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
       themeToggle.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
       themeToggle.setAttribute('aria-pressed', String(dark));
-    }
+    });
   };
 
-  if (themeToggle) {
+  if (themeToggles.length) {
     setTheme(document.documentElement.classList.contains('dark-theme'));
-    themeToggle.addEventListener('click', () => {
+    themeToggles.forEach((themeToggle) => themeToggle.addEventListener('click', () => {
       setTheme(!document.documentElement.classList.contains('dark-theme'));
-    });
+    }));
   }
 
   const button = document.querySelector('.navbar-toggle');
@@ -22,9 +22,11 @@
   if (!button || !navigation) return;
 
   const mobileViewport = window.matchMedia('(max-width: 1100px)');
+  const mobileThemeToggle = document.querySelector('.theme-toggle-mobile');
   const setExpanded = (expanded) => {
     button.setAttribute('aria-expanded', String(expanded));
     button.hidden = !mobileViewport.matches;
+    if (mobileThemeToggle) mobileThemeToggle.hidden = !mobileViewport.matches;
     navigation.hidden = mobileViewport.matches && !expanded;
   };
 
